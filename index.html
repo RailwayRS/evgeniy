@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>РЕСПАВН | компьютерный клуб | твоя точка респауна</title>
+<style>
+  /* ======== БАЗА И ПЕРЕМЕННЫЕ ======== */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --bg: #07060c;       /* тёмный фон сайта */
+    --panel: #100d1c;    /* фон карточек */
+    --line: #251f3d;     /* тонкие рамки */
+    --accent: #a855f7;   /* главный фиолетовый */
+    --accent2: #e879f9;  /* розовая часть RGB */
+    --accent3: #6d28d9;  /* глубокий фиолет */
+    --text: #ece9f7;
+    --muted: #9d95bf;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    /* лёгкая неоновая сетка и свечение в углу фона */
+    background-image:
+      radial-gradient(700px 350px at 85% 0%, rgba(139, 92, 246, .14), transparent),
+      linear-gradient(rgba(168, 85, 247, .05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(168, 85, 247, .05) 1px, transparent 1px);
+    background-size: 100% 100%, 44px 44px, 44px 44px;
+  }
+  .mono { font-family: Consolas, "Courier New", monospace; }
+
+  /* живой RGB-градиент для текста */
+  .rgb {
+    background: linear-gradient(90deg, var(--accent3), var(--accent), var(--accent2), var(--accent3));
+    background-size: 300% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: rgbMove 6s linear infinite;
+  }
+  @keyframes rgbMove { to { background-position: 300% 0; } }
+
+  section { padding: 90px 6%; }
+  h2 { font-size: clamp(28px, 4vw, 44px); margin-bottom: 12px; }
+  .sub { color: var(--muted); margin-bottom: 46px; max-width: 640px; line-height: 1.6; }
+
+  /* ======== КНОПКИ ======== */
+  .btn {
+    display: inline-block; padding: 16px 38px;
+    font-weight: 700; font-size: 16px; letter-spacing: 1px; text-transform: uppercase;
+    text-decoration: none; color: #fff;
+    background: linear-gradient(90deg, var(--accent3), var(--accent), var(--accent2));
+    background-size: 200% 100%; border-radius: 10px;
+    box-shadow: 0 0 24px rgba(168, 85, 247, .45);
+    transition: .3s;
+  }
+  .btn:hover { background-position: 100% 0; transform: translateY(-2px); box-shadow: 0 0 42px rgba(232, 121, 249, .6); }
+  .btn.small { padding: 12px 26px; font-size: 14px; }
+
+  /* ======== ШАПКА ======== */
+  header {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 18px 6%;
+    background: rgba(7, 6, 12, .85); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .logo { font-size: 24px; font-weight: 900; letter-spacing: 3px; text-decoration: none; }
+  nav a { margin-left: 28px; color: var(--muted); text-decoration: none; font-size: 15px; transition: .25s; }
+  nav a:hover { color: var(--accent2); text-shadow: 0 0 12px var(--accent); }
+
+  /* ======== ГЛАВНЫЙ ЭКРАН ======== */
+  .hero {
+    display: grid; grid-template-columns: 1.1fr 1fr; gap: 50px;
+    align-items: center; padding: 80px 6% 100px;
+  }
+  .hero .tag { color: var(--accent2); letter-spacing: 2px; font-size: 14px; }
+  .hero h1 { font-size: clamp(56px, 9vw, 110px); line-height: .95; letter-spacing: 2px; margin: 14px 0 12px; }
+  /* слоган с мигающим курсором, как в терминале */
+  .slogan { font-size: clamp(18px, 2.4vw, 26px); margin-bottom: 34px; }
+  .slogan::after { content: "_"; color: var(--accent); animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .stats { margin-top: 34px; color: var(--muted); font-size: 14px; letter-spacing: 1px; }
+
+  /* рамка с RGB-градиентом для локальной картинки */
+  .frame {
+    padding: 3px; border-radius: 16px;
+    background: linear-gradient(135deg, var(--accent3), var(--accent), var(--accent2));
+    box-shadow: 0 0 60px rgba(139, 92, 246, .35);
+  }
+  .frame img {
+    display: block; width: 100%; min-height: 280px; object-fit: cover;
+    border-radius: 13px; background: #191330;
+  }
+
+  /* ======== КАРТОЧКИ (преимущества и тарифы) ======== */
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 14px; padding: 34px 28px; transition: .3s;
+  }
+  .card:hover { transform: translateY(-6px); border-color: var(--accent); box-shadow: 0 12px 40px rgba(139, 92, 246, .25); }
+  .card .num { color: var(--accent); font-size: 14px; }
+  .card h3 { margin: 10px 0 12px; font-size: 21px; }
+  .card p { color: var(--muted); line-height: 1.6; font-size: 15px; }
+
+  /* ======== ТАРИФЫ ======== */
+  .plan { text-align: center; position: relative; }
+  .plan .price { font-size: 40px; font-weight: 900; color: var(--accent2); margin: 16px 0 4px; }
+  .plan .per { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
+  .plan ul { list-style: none; margin-bottom: 26px; color: var(--muted); font-size: 15px; line-height: 2; }
+  .plan.hit { border-color: var(--accent); box-shadow: 0 0 44px rgba(168, 85, 247, .3); }
+  .badge {
+    position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+    background: linear-gradient(90deg, var(--accent3), var(--accent2));
+    padding: 5px 16px; border-radius: 20px; font-size: 12px; font-weight: 700; letter-spacing: 1px; white-space: nowrap;
+  }
+
+  /* ======== ОТЗЫВЫ ======== */
+  .reviews { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .rev { background: var(--panel); border-left: 3px solid var(--accent); border-radius: 12px; padding: 28px; }
+  .rev .nick { display: block; color: var(--accent2); font-size: 14px; margin-bottom: 12px; }
+  .rev p { line-height: 1.65; font-size: 16px; }
+
+  /* ======== ПОДВАЛ ======== */
+  footer {
+    border-top: 1px solid var(--line); padding: 50px 6% 30px;
+    display: flex; flex-wrap: wrap; gap: 40px; justify-content: space-between;
+    color: var(--muted); font-size: 15px;
+  }
+  footer h4 { color: var(--text); margin-bottom: 10px; letter-spacing: 1px; }
+  footer p { margin: 6px 0; }
+  footer a { color: var(--muted); text-decoration: none; display: block; margin: 6px 0; transition: .25s; }
+  footer a:hover { color: var(--accent2); }
+  .copy { width: 100%; text-align: center; margin-top: 20px; color: #5c5578; font-size: 13px; }
+
+  /* ======== МОБИЛЬНАЯ ВЕРСИЯ ======== */
+  @media (max-width: 900px) {
+    .hero, .grid3, .reviews { grid-template-columns: 1fr; }
+    nav { display: none; } /* прячем меню на узких экранах */
+    section { padding: 60px 6%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ШАПКА: текстовый логотип и меню из 3 пунктов -->
+<header>
+  <a class="logo rgb" href="#">РЕСПАВН</a>
+  <nav>
+    <a href="#why">Почему мы</a>
+    <a href="#prices">Цены</a>
+    <a href="#reviews">Отзывы</a>
+  </nav>
+</header>
+
+<!-- ГЛАВНЫЙ ЭКРАН -->
+<div class="hero">
+  <div>
+    <p class="tag mono">// компьютерный клуб · 24/7</p>
+    <h1 class="rgb">РЕСПАВН</h1>
+    <p class="slogan">твоя точка респауна</p>
+    <!-- Кнопка-заглушка: по заданию никуда не отправляет -->
+    <a href="#" class="btn">Оставить заявку</a>
+    <p class="stats mono">40 ПК · мониторы 240 Гц · зона PS5 · турниры по субботам</p>
+  </div>
+  <!-- Картинка: положи файл hero.jpg рядом с index.html -->
+  <div class="frame">
+    <img src="RES.png" alt="Игровой зал клуба РЕСПАВН с фиолетовой подсветкой">
+  </div>
+</div>
+
+<!-- БЛОК «ПОЧЕМУ МЫ» -->
+<section id="why">
+  <h2>Почему <span class="rgb">мы</span></h2>
+  <p class="sub">Железо решает. Всё остальное тоже на уровне: от кресел до турнирной сетки.</p>
+  <div class="grid3">
+    <div class="card">
+      <span class="num mono">01 / ЖЕЛЕЗО</span>
+      <h3>RTX и мониторы 240 Гц</h3>
+      <p>Видеокарты RTX 40 серии и матрицы на 240 Гц. Никаких фризов и размытия: целишься ты, а не лаги.</p>
+    </div>
+    <div class="card">
+      <span class="num mono">02 / КИБЕРСПОРТ</span>
+      <h3>Турниры каждую неделю</h3>
+      <p>Каждую субботу сетка на выбывание и реальный призовой фонд. Деньги, девайсы и место в таблице клуба.</p>
+    </div>
+    <div class="card">
+      <span class="num mono">03 / НОЧЬ</span>
+      <h3>Ночные пакеты часов</h3>
+      <p>С 23:00 до 07:00 играешь по цене пары дневных часов. Приглушённый свет, снэки и напитки на баре.</p>
+    </div>
+  </div>
+</section>
+
+<!-- БЛОК «ЦЕНЫ» -->
+<section id="prices">
+  <h2>Тарифы</h2>
+  <p class="sub">Плати за игру, а не за воздух. В каждый тариф уже включены девайсы и наушники про-уровня.</p>
+  <div class="grid3">
+    <div class="card plan">
+      <h3>СТАНДАРТ</h3>
+      <p class="price">150 ₽</p>
+      <p class="per">за час</p>
+      <ul>
+        <li>ПК на 240 Гц</li>
+        <li>игровые девайсы</li>
+        <li>безлимитный чай</li>
+      </ul>
+      <a href="#" class="btn small">Выбрать</a>
+    </div>
+    <div class="card plan hit">
+      <span class="badge">ХИТ СЕЗОНА</span>
+      <h3>PRO 240</h3>
+      <p class="price">250 ₽</p>
+      <p class="per">за час</p>
+      <ul>
+        <li>RTX 4080 + 240 Гц</li>
+        <li>кресло-кокон</li>
+        <li>приоритет на турнирах</li>
+      </ul>
+      <a href="#" class="btn small">Выбрать</a>
+    </div>
+    <div class="card plan">
+      <h3>НОЧНОЙ</h3>
+      <p class="price">900 ₽</p>
+      <p class="per">за всю ночь · 23:00-07:00</p>
+      <ul>
+        <li>любой свободный ПК</li>
+        <li>тихая зона и диваны</li>
+        <li>напиток в подарок</li>
+      </ul>
+      <a href="#" class="btn small">Выбрать</a>
+    </div>
+  </div>
+</section>
+
+<!-- БЛОК «ОТЗЫВЫ» -->
+<section id="reviews">
+  <h2>Отзывы <span class="rgb">игроков</span></h2>
+  <p class="sub">Слова людей, которые респаунятся у нас каждый день.</p>
+  <div class="reviews">
+    <div class="rev">
+      <span class="nick mono">player_17 | CS2, Faceit lvl 8</span>
+      <p>Пришёл на час после школы и остался до закрытия. После 240 Гц домой возвращаться больно, аима реально подтянулась за неделю.</p>
+    </div>
+    <div class="rev">
+      <span class="nick mono">lera_gg | зона PS5</span>
+      <p>Собрали пати на день рождения в зоне PS5. Админы подготовили турнир по Mortal Kombat с призами, друзья до сих пор просят повторить.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ПОДВАЛ -->
+<footer>
+  <div>
+    <h4 class="rgb">РЕСПАВН</h4>
+    <p>г. Сочи, ул. Кибернетическая, 13</p>
+    <p>круглосуточно, без выходных</p>
+    <p>+7 (999) 240-24-24</p>
+  </div>
+  <div>
+    <h4>Соцсети</h4>
+    <a href="#">VK</a>
+    <a href="#">Telegram</a>
+    <a href="#">Discord-сервер</a>
+  </div>
+  <div>
+    <h4>Бронь</h4>
+    <a href="#">Написать админу</a>
+    <a href="#">Правила клуба</a>
+  </div>
+  <p class="copy">© 2026 компьютерный клуб «РЕСПАВН» · твоя точка респауна</p>
+</footer>
+
+</body>
+</html>
